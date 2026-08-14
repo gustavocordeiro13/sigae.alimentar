@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIGAE | Gestao Alimentar - IFSC Campus Palhoca Bilingue</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .nav-link.active {
+      border-bottom: 3px solid #15803d;
+      color: #15803d;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 min-h-screen text-gray-800 font-sans">
+
+  <!-- ==================== TELA DE LOGIN / LANDING (INICIAL) ==================== -->
+  <div id="screen-login" class="min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-4xl w-full bg-white rounded-xl shadow-2xl overflow-hidden flex flex-col md:flex-row">
+      
+      <!-- Esquerda: Informações / Apresentação -->
+      <div class="bg-emerald-950 text-white p-8 md:w-1/2 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-3 mb-8">
+            <div class="bg-emerald-600 text-white font-extrabold px-2.5 py-1 rounded text-sm tracking-wider">IFSC</div>
+            <div>
+              <h1 class="font-extrabold text-xl leading-none tracking-wide">SIGAE</h1>
+              <p class="text-[10px] text-emerald-300 font-semibold tracking-wider uppercase">CAMPUS PALHOCA BILINGUE</p>
+            </div>
+          </div>
+
+          <h2 class="text-2xl font-bold mb-4 leading-tight">
+            Gestao da <span class="text-emerald-400">alimentacao estudantil</span> sem papel, sem ticket e sem fila.
+          </h2>
+
+          <p class="text-xs text-emerald-100/80 mb-6 leading-relaxed">
+            Reserva do almoco e lanches pelo celular, QR Code permanente do estudante e registro automatico da entrada no refeitorio. Os relatorios diarios sao gerados pelo proprio sistema.
+          </p>
+
+          <ol class="space-y-3 text-xs text-emerald-100">
+            <li class="flex items-center gap-3">
+              <span class="bg-emerald-800 text-emerald-300 w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px]">1</span>
+              Primeiro acesso com a matricula
+            </li>
+            <li class="flex items-center gap-3">
+              <span class="bg-emerald-800 text-emerald-300 w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px]">2</span>
+              Reserva do almoco e lanches do dia seguinte
+            </li>
+            <li class="flex items-center gap-3">
+              <span class="bg-emerald-800 text-emerald-300 w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px]">3</span>
+              QR Code permanente no celular
+            </li>
+            <li class="flex items-center gap-3">
+              <span class="bg-emerald-800 text-emerald-300 w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px]">4</span>
+              Leitura na entrada do refeitorio
+            </li>
+            <li class="flex items-center gap-3">
+              <span class="bg-emerald-800 text-emerald-300 w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px]">5</span>
+              Relatorio diario para o gestor
+            </li>
+          </ol>
+        </div>
+
+        <div class="mt-8 pt-4 border-t border-emerald-800/60 text-[10px] text-emerald-400/80 leading-relaxed">
+          Instituto Federal de Santa Catarina · Campus Palhoca Bilingue<br>
+          Versao 1.0 (MVP) · Articulacao de Alimentacao Estudantil
+        </div>
+      </div>
+
+      <!-- Direita: Formulário de Login -->
+      <div class="p-8 md:w-1/2 flex flex-col justify-between bg-white">
+        <div>
+          <!-- Seletor de Perfis -->
+          <div class="flex bg-gray-100 p-1 rounded-lg mb-6 border border-gray-200">
+            <button id="btn-login-aluno" onclick="setLoginProfile('estudante')" class="flex-1 py-1.5 text-center text-xs font-bold rounded bg-white shadow-sm text-gray-800 flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-graduation-cap"></i> Estudante
+            </button>
+            <button id="btn-login-gestor" onclick="setLoginProfile('gestor')" class="flex-1 py-1.5 text-center text-xs font-semibold text-gray-500 flex items-center justify-center gap-1.5 hover:text-gray-800">
+              <i class="fa-solid fa-chart-line"></i> Gestor
+            </button>
+          </div>
+
+          <h3 id="login-title" class="text-lg font-bold text-gray-800 mb-1">Entrar como estudante</h3>
+          <p id="login-desc" class="text-xs text-gray-500 mb-6">Use a matricula (somente numeros) e a senha (6 digitos numericos).</p>
+
+          <form onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Matricula / Usuario</label>
+              <input type="text" id="login-input-user" placeholder="Ex: 2025107042130" required class="w-full border border-gray-300 rounded px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Senha (6 digitos numericos)</label>
+              <div class="relative">
+                <input type="password" id="login-input-pass" placeholder="Ex: 123456" maxlength="6" pattern="\d{6}" title="A senha deve conter exatamente 6 numeros." required class="w-full border border-gray-300 rounded px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                <i class="fa-regular fa-eye absolute right-3 top-2.5 text-gray-400 text-xs cursor-pointer"></i>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full bg-emerald-800 hover:bg-emerald-900 text-white font-semibold py-2.5 rounded text-xs transition flex items-center justify-center gap-2 shadow-sm">
+              <i class="fa-solid fa-right-to-bracket"></i> Entrar
+            </button>
+
+            <div class="flex justify-between text-xs font-bold text-emerald-800 pt-1">
+              <button type="button" onclick="toggleModalPrimeiroAcesso(true)" class="hover:underline text-emerald-800 font-bold">Primeiro acesso</button>
+              <a href="#" class="hover:underline">Esqueci minha senha</a>
+            </div>
+          </form>
+
+          <!-- Tablet Refeitório Box -->
+          <div class="mt-6 border border-gray-200 rounded-lg p-3 bg-gray-50/50 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded border border-gray-300 bg-white flex items-center justify-center text-gray-600">
+                <i class="fa-solid fa-tablet-screen-button"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-gray-800">Tablet do refeitorio</div>
+                <div class="text-[10px] text-gray-500">Modo leitura automatica de QR Code.</div>
+              </div>
+            </div>
+            <button onclick="simularLeituraRefeitorio()" class="border border-gray-300 bg-white rounded px-3 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-100 shadow-sm">Abrir</button>
+          </div>
+        </div>
+
+        <!-- Acessos Demonstracao -->
+        <div class="mt-6 text-xs border-t pt-4 border-gray-100">
+          <details>
+            <summary class="cursor-pointer text-emerald-800 font-bold text-[11px] select-none">▼ Acessos padrao registrados</summary>
+            <div class="mt-2 space-y-1 text-gray-600 text-[11px] bg-gray-50 p-2.5 rounded border border-gray-200 font-mono">
+              <p><strong>Gestor:</strong> <span class="text-pink-600 font-bold">gestor</span> / <span class="text-pink-600">123456</span></p>
+              <p><strong>Estudante:</strong> <span class="text-pink-600 font-bold">2025107042130</span> / <span class="text-pink-600">123456</span></p>
+            </div>
+          </details>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== ÁREA DO GESTOR / SISTEMA ==================== -->
+  <div id="screen-app" class="hidden min-h-screen flex flex-col">
+    
+    <!-- Top Header Navigation -->
+    <header class="bg-white border-b border-gray-200 px-6 py-2.5 flex items-center justify-between shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="bg-emerald-800 text-white font-extrabold text-xs px-2 py-1 rounded">IFSC</div>
+        <div>
+          <span class="font-extrabold text-gray-800 text-sm">SIGAE</span> 
+          <span class="text-gray-400 font-normal text-sm">| Gestao</span>
+          <div class="text-[9px] text-gray-400 font-bold uppercase tracking-wider">CAMPUS PALHOCA BILINGUE</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4 text-xs">
+        <button onclick="simularLeituraRefeitorio()" class="border border-gray-300 rounded px-2.5 py-1 text-gray-700 font-semibold bg-white flex items-center gap-1.5 hover:bg-gray-50 shadow-sm">
+          <i class="fa-solid fa-tablet-screen-button text-gray-500"></i> Tablet
+        </button>
+        <div class="text-right hidden sm:block">
+          <div id="lbl-user-name" class="font-bold text-gray-800 leading-tight">Articulador de Alimentacao</div>
+          <div id="lbl-user-role" class="text-gray-400 text-[10px]">Articulacao de Alimentacao</div>
+        </div>
+        <div id="lbl-user-avatar" class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs">
+          AA
+        </div>
+        <button onclick="handleLogout()" class="text-gray-400 hover:text-gray-700 ml-1 text-sm" title="Sair">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Sub Navigation Tabs -->
+    <nav class="bg-white border-b border-gray-200 px-6 pt-3 flex gap-6 text-xs font-semibold text-gray-600 overflow-x-auto">
+      <button onclick="switchTab('tab-painel')" id="nav-tab-painel" class="nav-link active pb-2 flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-gauge-high"></i> Painel do dia
+      </button>
+      <button onclick="switchTab('tab-alimentacao')" id="nav-tab-alimentacao" class="nav-link pb-2 flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-utensils"></i> Alimentacao
+      </button>
+      <button onclick="switchTab('tab-reservas')" id="nav-tab-reservas" class="nav-link pb-2 flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-calendar-days"></i> Reservas
+      </button>
+      <button onclick="switchTab('tab-acessos')" id="nav-tab-acessos" class="nav-link pb-2 flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-door-open"></i> Acessos
+      </button>
+      <button onclick="switchTab('tab-liberacoes')" id="nav-tab-liberacoes" class="nav-link pb-2 flex items-center gap-2 whitespace-nowrap admin-only">
+        <i class="fa-solid fa-unlock"></i> Liberacoes
+      </button>
+      <button onclick="switchTab('tab-estudantes')" id="nav-tab-estudantes" class="nav-link pb-2 flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-users"></i> Estudantes
+      </button>
+      <button onclick="switchTab('tab-relatorios')" id="nav-tab-relatorios" class="nav-link pb-2 flex items-center gap-2 whitespace-nowrap admin-only">
+        <i class="fa-solid fa-file-lines"></i> Relatorios
+      </button>
+      <button onclick="switchTab('tab-parametros')" id="nav-tab-parametros" class="nav-link pb-2 flex items-center gap-2 whitespace-nowrap admin-only">
+        <i class="fa-solid fa-sliders"></i> Parametros
+      </button>
+    </nav>
+
+    <!-- Conteúdo Principal Dinâmico -->
+    <main class="p-6 max-w-7xl mx-auto w-full flex-grow">
+
+      <!-- 1. PAINEL DO DIA -->
+      <div id="tab-painel" class="tab-content active space-y-6">
+        <div class="flex justify-between items-center">
+          <div>
+            <h1 class="text-xl font-bold text-gray-800">Painel do dia</h1>
+            <p class="text-xs text-gray-500">quarta-feira, 05 de agosto de 2026 | Atendimento das <span id="lbl-abertura">11:30</span> as <span id="lbl-fechamento">13:30</span></p>
+          </div>
+          <button onclick="updatePainelCounters()" class="border border-gray-300 rounded px-3 py-1.5 text-xs font-semibold text-gray-700 bg-white hover:bg-gray-50 shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-rotate-right"></i> Atualizar
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white p-5 rounded-lg border border-gray-200 border-l-4 border-l-emerald-600 shadow-sm">
+            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">RESERVAS ATIVAS</span>
+            <div id="cnt-reservas-ativas" class="text-3xl font-black text-gray-800 my-1">0</div>
+            <span class="text-xs text-gray-400">sem limite definido</span>
+          </div>
+
+          <div class="bg-white p-5 rounded-lg border border-gray-200 border-l-4 border-l-emerald-600 shadow-sm">
+            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">REFEICOES SERVIDAS</span>
+            <div id="cnt-refeicoes-servidas" class="text-3xl font-black text-gray-800 my-1">0</div>
+            <span class="text-xs text-gray-400"><span id="cnt-com-liberacao">0</span> com liberacao</span>
+          </div>
+
+          <div class="bg-white p-5 rounded-lg border border-gray-200 border-l-4 border-l-amber-500 shadow-sm">
+            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">RESERVAS SEM ENTRADA</span>
+            <div id="cnt-reservas-sem-entrada" class="text-3xl font-black text-gray-800 my-1">0</div>
+            <span class="text-xs text-gray-400">aproveitamento de 0%</span>
+          </div>
+
+          <div class="bg-white p-5 rounded-lg border border-gray-200 border-l-4 border-l-red-600 shadow-sm">
+            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">SEM RESERVA</span>
+            <div id="cnt-sem-reserva" class="text-3xl font-black text-gray-800 my-1">0</div>
+            <span class="text-xs text-gray-400">tentativas registradas hoje</span>
+          </div>
+
+          <div class="bg-white p-5 rounded-lg border border-gray-200 border-l-4 border-l-slate-400 shadow-sm">
+            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">CANCELAMENTOS</span>
+            <div id="cnt-cancelamentos" class="text-3xl font-black text-gray-800 my-1">0</div>
+            <span class="text-xs text-gray-400">dentro do prazo</span>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm flex justify-between items-center">
+          <h2 class="font-bold text-gray-800 text-sm">Reservas de hoje</h2>
+          <span class="text-xs text-gray-500 bg-gray-100 border border-gray-200 px-3 py-1 rounded-full font-semibold"><span id="cnt-presentes">0</span> de <span id="cnt-total-hoje">0</span> presentes</span>
+        </div>
+      </div>
+
+      <!-- 2. ABA ALIMENTAÇÃO (VISUALIZAÇÃO ESTUDANTE / EDIÇÃO GESTOR) -->
+      <div id="tab-alimentacao" class="tab-content space-y-6">
+        <div class="flex justify-between items-center">
+          <div>
+            <h1 class="text-xl font-bold text-gray-800">Alimentacao e Cardapios do Dia</h1>
+            <p class="text-xs text-gray-500">Consulte o cardapio oficial de almoco e lanches. Edicao restrita para gestores.</p>
+          </div>
+        </div>
+
+        <!-- 1. Visualização Pública - ALMOÇO -->
+        <div class="bg-gradient-to-r from-emerald-800 to-emerald-950 text-white rounded-xl p-6 shadow-lg space-y-4">
+          <div class="flex items-center gap-2 border-b border-emerald-700/60 pb-3">
+            <i class="fa-solid fa-utensils text-emerald-400 text-lg"></i>
+            <h2 class="font-extrabold text-base tracking-wide">CARDAPIO DO ALMOCO</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+            <div class="bg-emerald-900/50 p-3.5 rounded-lg border border-emerald-700/40">
+              <span class="text-[10px] font-bold text-emerald-300 uppercase block mb-1">Prato Principal</span>
+              <p id="cardapio-prato" class="font-semibold text-emerald-50 text-sm">Carregando...</p>
+            </div>
+            <div class="bg-emerald-900/50 p-3.5 rounded-lg border border-emerald-700/40">
+              <span class="text-[10px] font-bold text-emerald-300 uppercase block mb-1">Acompanhamento</span>
+              <p id="cardapio-acompanhamento" class="font-semibold text-emerald-50 text-sm">Carregando...</p>
+            </div>
+            <div class="bg-emerald-900/50 p-3.5 rounded-lg border border-emerald-700/40">
+              <span class="text-[10px] font-bold text-emerald-300 uppercase block mb-1">Salada</span>
+              <p id="cardapio-salada" class="font-semibold text-emerald-50 text-sm">Carregando...</p>
+            </div>
+            <div class="bg-emerald-900/50 p-3.5 rounded-lg border border-emerald-700/40">
+              <span class="text-[10px] font-bold text-emerald-300 uppercase block mb-1">Sobremesa / Suco</span>
+              <p id="cardapio-sobremesa" class="font-semibold text-emerald-50 text-sm">Carregando...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Visualização Pública - LANCHES (VESPERTINO E NOTURNO) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Card Lanche Vespertino -->
+          <div class="bg-white rounded-xl border border-amber-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between border-b pb-2">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-sun text-amber-500 text-base"></i>
+                <h3 class="font-bold text-sm text-gray-800">Lanche Vespertino</h3>
+              </div>
+              <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded">Tarde</span>
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="bg-amber-50/60 p-3 rounded border border-amber-100">
+                <span class="text-[10px] font-bold text-amber-800 uppercase block mb-0.5">Item Principal</span>
+                <p id="cardapio-lanche-vesp-item" class="font-semibold text-gray-800 text-sm">Carregando...</p>
+              </div>
+              <div class="bg-amber-50/60 p-3 rounded border border-amber-100">
+                <span class="text-[10px] font-bold text-amber-800 uppercase block mb-0.5">Bebida / Acompanhamento</span>
+                <p id="cardapio-lanche-vesp-bebida" class="font-semibold text-gray-800 text-sm">Carregando...</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Lanche Noturno -->
+          <div class="bg-white rounded-xl border border-indigo-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between border-b pb-2">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-moon text-indigo-500 text-base"></i>
+                <h3 class="font-bold text-sm text-gray-800">Lanche Noturno</h3>
+              </div>
+              <span class="bg-indigo-100 text-indigo-800 text-[10px] font-bold px-2 py-0.5 rounded">Noite</span>
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="bg-indigo-50/60 p-3 rounded border border-indigo-100">
+                <span class="text-[10px] font-bold text-indigo-800 uppercase block mb-0.5">Item Principal</span>
+                <p id="cardapio-lanche-not-item" class="font-semibold text-gray-800 text-sm">Carregando...</p>
+              </div>
+              <div class="bg-indigo-50/60 p-3 rounded border border-indigo-100">
+                <span class="text-[10px] font-bold text-indigo-800 uppercase block mb-0.5">Bebida / Acompanhamento</span>
+                <p id="cardapio-lanche-not-bebida" class="font-semibold text-gray-800 text-sm">Carregando...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulario de Edição de Todos os Cardápios (Exclusivo Gestor) -->
+        <div class="admin-only bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-6">
+          <div class="border-b pb-3 flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-sm text-gray-800">Gerenciamento dos Cardapios (Exclusivo Gestor)</h3>
+              <p class="text-[11px] text-gray-500">Atualize os itens servidos no almoco e nos lanches dos turnos.</p>
+            </div>
+            <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">Modo Edicao</span>
+          </div>
+
+          <form onsubmit="handleSalvarCardapio(event)" class="space-y-6">
+            <!-- Seção 1: Almoço -->
+            <div class="space-y-3">
+              <div class="flex items-center gap-2 text-xs font-bold text-emerald-900 border-b pb-1">
+                <i class="fa-solid fa-utensils text-emerald-700"></i> Almoco
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-gray-700 mb-1">Prato Principal</label>
+                  <input type="text" id="edt-cardapio-prato" required class="w-full border border-gray-300 rounded px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-600">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-gray-700 mb-1">Acompanhamento</label>
+                  <input type="text" id="edt-cardapio-acompanhamento" required class="w-full border border-gray-300 rounded px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-600">
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-gray-700 mb-1">Salada</label>
+                  <input type="text" id="edt-cardapio-salada" required class="w-full border border-gray-300 rounded px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-600">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-gray-700 mb-1">Sobremesa / Suco</label>
+                  <input type="text" id="edt-cardapio-sobremesa" required class="w-full border border-gray-300 rounded px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-600">
+                </div>
+              </div>
+            </div>
+
+            <!-- Seção 2: Lanche Vespertino -->
+            <div class="space-y-3">
+              <div class="flex items-center gap-2 text-xs font-bold text-amber-900 border-b pb-1">
+                <i class="fa-solid fa-sun text-amber-600"></i> Lanche Vespertino
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-gray-700 mb-1">Item Principal (Tarde)</label>
+                  <input type="text" id="edt-lanche-vesp-item" required class="w-full border border-gray-300 rounded px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-600">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-gray-700 mb-1">Bebida / Acompanhamento (Tarde)</label>
+                  <input type="text" id="edt-lanche-vesp-bebida" required class="w-full border border-gray-300 rounded px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-600">
+                </div>
+              </div>
+            </div>
+
+            <!-- Seção 3: Lanche Noturno -->
+            <div class="space-y-3">
+              <div class="flex items-center gap-2 text-xs font-bold text-indigo-900 border-b pb-1">
+                <i class="fa-solid fa-moon text-indigo-600"></i> Lanche Noturno
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-gray-700 mb-1">Item Principal (Noite)</label>
+                  <input type="text" id="edt-lanche-not-item" required class="w-full border border-gray-300 rounded px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-600">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-gray-700 mb-1">Bebida / Acompanhamento (Noite)</label>
+                  <input type="text" id="edt-lanche-not-bebida" required class="w-full border border-gray-300 rounded px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-600">
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="bg-emerald-800 hover:bg-emerald-900 text-white font-semibold px-4 py-2.5 rounded text-xs transition flex items-center gap-2 shadow-sm">
+              <i class="fa-solid fa-check"></i> Salvar Todos os Cardapios
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 3. RESERVAS -->
+      <div id="tab-reservas" class="tab-content space-y-6">
+        <div class="flex justify-between items-center">
+          <div>
+            <h1 class="text-xl font-bold text-gray-800">Consultar reservas</h1>
+            <p class="text-xs text-gray-500">Reservas registradas por data, curso e situacao.</p>
+          </div>
+          <button onclick="exportCSV('reservas')" class="border border-gray-300 rounded px-3 py-1.5 text-xs font-semibold text-gray-700 bg-white hover:bg-gray-50 shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-file-csv"></i> Exportar CSV
+          </button>
+        </div>
+
+        <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">DE</label>
+              <input type="date" id="filter-reserva-de" class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-emerald-600">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">ATE</label>
+              <input type="date" id="filter-reserva-ate" class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-emerald-600">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">CURSO</label>
+              <select id="filter-reserva-curso" class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs text-gray-700 bg-white focus:outline-none">
+                <option value="">Todos os cursos</option>
+                <option value="Design Grafico">Design Grafico</option>
+                <option value="Producao Multimidia">Producao Multimidia</option>
+                <option value="Pedagogia">Pedagogia</option>
+                <option value="Traducao em Libras">Tradução em Libras</option>
+                <option value="FIC">FIC</option>
+                <option value="PROEJA">PROEJA</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+            <div>
+              <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">SITUACAO</label>
+              <select id="filter-reserva-situacao" class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs text-gray-700 bg-white focus:outline-none">
+                <option value="">Todas</option>
+                <option value="Ativa">Ativa</option>
+                <option value="Servida">Servida</option>
+                <option value="Cancelada">Cancelada</option>
+              </select>
+            </div>
+            <div class="col-span-2 flex gap-2">
+              <div class="w-full">
+                <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">ESTUDANTE</label>
+                <input type="text" id="filter-reserva-busca" placeholder="Nome ou matricula" class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-emerald-600">
+              </div>
+              <button onclick="renderReservas()" class="border border-gray-300 rounded px-4 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 self-end">Limpar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs text-gray-600">
+            <thead class="bg-gray-50 text-[10px] font-bold text-gray-500 uppercase border-b">
+              <tr>
+                <th class="p-3">Data</th>
+                <th class="p-3">Matricula</th>
+                <th class="p-3">Estudante</th>
+                <th class="p-3">Curso</th>
+                <th class="p-3">Situacao</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-reservas" class="divide-y divide-gray-100">
+              <!-- JS Render -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4. HISTÓRICO DE ACESSOS -->
+      <div id="tab-acessos" class="tab-content space-y-6">
+        <div class="flex justify-between items-center">
+          <div>
+            <h1 class="text-xl font-bold text-gray-800">Historico de acessos</h1>
+            <p class="text-xs text-gray-500">Todas as leituras de QR Code no refeitorio, inclusive as ocorrencias.</p>
+          </div>
+          <button onclick="exportCSV('acessos')" class="border border-gray-300 rounded px-3 py-1.5 text-xs font-semibold text-gray-700 bg-white hover:bg-gray-50 shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-file-csv"></i> Exportar CSV
+          </button>
+        </div>
+
+        <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">DE</label>
+              <input type="text" value="29/07/2026" class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs text-gray-700">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">ATE</label>
+              <input type="text" placeholder="dd/mm/aaaa" class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs text-gray-700">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">RESULTADO</label>
+              <select class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs text-gray-700 bg-white">
+                <option>Todos</option>
+                <option>Autorizado</option>
+                <option>Sem Reserva</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">ESTUDANTE</label>
+              <input type="text" placeholder="Nome ou matricula" class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs text-gray-700">
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button class="border border-gray-300 rounded px-4 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50">Limpar</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs text-gray-600">
+            <thead class="bg-gray-50 text-[10px] font-bold text-gray-500 uppercase border-b">
+              <tr>
+                <th class="p-3">Data/Hora</th>
+                <th class="p-3">Estudante</th>
+                <th class="p-3">Matricula</th>
+                <th class="p-3">Resultado</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-acessos" class="divide-y divide-gray-100">
+              <!-- JS Render -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5. LIBERAÇÕES EXCEPCIONAIS (EXCLUSIVO GESTOR) -->
+      <div id="tab-liberacoes" class="tab-content space-y-6 admin-only">
+        <div class="flex justify-between items-center">
+          <div>
+            <h1 class="text-xl font-bold text-gray-800">Liberacoes excepcionais</h1>
+            <p class="text-xs text-gray-500">Autorizacao de refeicao para quem nao possui reserva.</p>
+          </div>
+          <button onclick="exportCSV('liberacoes')" class="border border-gray-300 rounded px-3 py-1.5 text-xs font-semibold text-gray-700 bg-white hover:bg-gray-50 shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-file-csv"></i> Exportar CSV
+          </button>
+        </div>
+
+        <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+          <div class="p-4 bg-gray-50 border-b border-gray-200">
+            <h2 class="font-bold text-xs text-gray-800">Registrar liberacao</h2>
+          </div>
+          <form onsubmit="handleSalvarLiberacao(event)" class="p-5 space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Tipo</label>
+              <select id="lib-tipo" class="w-full border border-gray-300 rounded px-3 py-2 text-xs text-gray-700 bg-white">
+                <option value="Aluno">Aluno</option>
+                <option value="Visitante">Visitante / Servidor</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Matricula (somente numeros - opcional)</label>
+              <input type="text" id="lib-matricula" placeholder="Ex: 2025107042130" onblur="autoPreencherNomeLiberacao()" class="w-full border border-gray-300 rounded px-3 py-2 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-emerald-600">
+              <p class="text-[10px] text-gray-400 mt-1">Ao informar a matricula, o nome e preenchido automaticamente.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Nome</label>
+              <input type="text" id="lib-nome" placeholder="Nome completo" required class="w-full border border-gray-300 rounded px-3 py-2 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-emerald-600">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Motivo</label>
+              <input type="text" id="lib-motivo" placeholder="Descreva o motivo da liberacao" required class="w-full border border-gray-300 rounded px-3 py-2 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-emerald-600">
+            </div>
+
+            <button type="submit" class="bg-emerald-800 hover:bg-emerald-900 text-white font-semibold px-4 py-2 rounded text-xs transition flex items-center gap-2">
+              <i class="fa-solid fa-check"></i> Salvar Liberacao
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs text-gray-600">
+            <thead class="bg-gray-50 text-[10px] font-bold text-gray-500 uppercase border-b">
+              <tr>
+                <th class="p-3">Data</th>
+                <th class="p-3">Tipo</th>
+                <th class="p-3">Matricula</th>
+                <th class="p-3">Nome</th>
+                <th class="p-3">Motivo</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-liberacoes" class="divide-y divide-gray-100">
+              <!-- JS Render -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 6. ESTUDANTES -->
+      <div id="tab-estudantes" class="tab-content space-y-6">
+        <div class="flex justify-between items-center">
+          <div>
+            <h1 class="text-xl font-bold text-gray-800">Estudantes</h1>
+            <p class="text-xs text-gray-500">Cadastro, situacao de acesso, reservas e QR Code de identificacao.</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="alert('Importador CSV acionado.')" class="border border-gray-300 rounded px-3 py-1.5 text-xs font-semibold text-gray-700 bg-white hover:bg-gray-50 shadow-sm flex items-center gap-2">
+              <i class="fa-solid fa-upload"></i> Importar CSV
+            </button>
+            <button onclick="toggleModalEstudante(true)" class="bg-emerald-800 hover:bg-emerald-900 text-white rounded px-3 py-1.5 text-xs font-semibold shadow-sm flex items-center gap-2">
+              <i class="fa-solid fa-user-plus"></i> Novo estudante
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="col-span-2">
+              <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">BUSCA</label>
+              <input type="text" id="filter-estudante-busca" onkeyup="renderEstudantes()" placeholder="Nome, matricula ou curso" class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-600">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">CURSO</label>
+              <select id="filter-estudante-curso" onchange="renderEstudantes()" class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs text-gray-700 bg-white focus:outline-none">
+                <option value="">Todos os cursos</option>
+                <option value="Design Grafico">Design Grafico</option>
+                <option value="Producao Multimidia">Producao Multimidia</option>
+                <option value="Pedagogia">Pedagogia</option>
+                <option value="Traducao em Libras">Tradução em Libras</option>
+                <option value="FIC">FIC</option>
+                <option value="PROEJA">PROEJA</option>
+              </select>
+            </div>
+          </div>
+          <div class="w-full md:w-1/3">
+            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">SITUACAO</label>
+            <select id="filter-estudante-situacao" onchange="renderEstudantes()" class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs text-gray-700 bg-white focus:outline-none">
+              <option value="">Todas</option>
+              <option value="Ativo">Ativo</option>
+              <option value="Inativo">Inativo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs text-gray-600">
+            <thead class="bg-gray-50 text-[10px] font-bold text-gray-500 uppercase border-b">
+              <tr>
+                <th class="p-3">Matricula</th>
+                <th class="p-3">Nome</th>
+                <th class="p-3">Curso</th>
+                <th class="p-3">Situacao</th>
+                <th class="p-3 text-center">Reserva do Dia</th>
+                <th class="p-3 text-center">QR Code da Reserva</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-estudantes" class="divide-y divide-gray-100">
+              <!-- JS Render -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 7. RELATÓRIOS (EXCLUSIVO GESTOR) -->
+      <div id="tab-relatorios" class="tab-content space-y-6 admin-only">
+        <div class="flex justify-between items-center">
+          <div>
+            <h1 class="text-xl font-bold text-gray-800">Relatorios</h1>
+            <p class="text-xs text-gray-500">Relatorio diario do refeitorio e consolidado por periodo.</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="exportCSV('relatorio')" class="border border-gray-300 rounded px-3 py-1.5 text-xs font-semibold text-gray-700 bg-white hover:bg-gray-50 shadow-sm flex items-center gap-2">
+              <i class="fa-solid fa-file-csv"></i> Exportar CSV
+            </button>
+            <button onclick="window.print()" class="bg-emerald-800 hover:bg-emerald-900 text-white rounded px-3 py-1.5 text-xs font-semibold shadow-sm flex items-center gap-2">
+              <i class="fa-solid fa-print"></i> Imprimir
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">RELATORIO DIARIO</label>
+              <input type="text" value="05/08/2026" class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs text-gray-700">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">CONSOLIDADO DE</label>
+              <input type="text" value="06/07/2026" class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs text-gray-700">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">ATE</label>
+              <input type="text" value="05/08/2026" class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs text-gray-700">
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg border border-gray-200 shadow-sm space-y-6">
+          <div class="flex justify-between items-center border-b pb-4 border-gray-100">
+            <h2 class="font-bold text-gray-800 text-sm">Relatorio diario do refeitorio</h2>
+            <span class="text-xs text-gray-500">quarta-feira, 05 de agosto de 2026</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="border border-gray-200 border-l-4 border-l-emerald-600 p-4 rounded bg-white">
+              <div class="text-[10px] font-bold text-gray-400">RESERVAS ATIVAS</div>
+              <div id="rep-reservas-ativas" class="text-3xl font-black text-gray-800 my-1">0</div>
+              <div class="text-xs text-gray-400">confirmadas para o dia</div>
+            </div>
+            <div class="border border-gray-200 border-l-4 border-l-emerald-600 p-4 rounded bg-white">
+              <div class="text-[10px] font-bold text-gray-400">REFEICOES SERVIDAS</div>
+              <div id="rep-refeicoes-servidas" class="text-3xl font-black text-gray-800 my-1">0</div>
+              <div class="text-xs text-gray-400">entradas registradas</div>
+            </div>
+            <div class="border border-gray-200 border-l-4 border-l-emerald-600 p-4 rounded bg-white">
+              <div class="text-[10px] font-bold text-gray-400">COM RESERVA</div>
+              <div id="rep-com-reserva" class="text-3xl font-black text-gray-800 my-1">0</div>
+              <div class="text-xs text-gray-400">aproveitamento 0%</div>
+            </div>
+            <div class="border border-gray-200 border-l-4 border-l-blue-600 p-4 rounded bg-white">
+              <div class="text-[10px] font-bold text-gray-400">LIBERACOES</div>
+              <div id="rep-liberacoes" class="text-3xl font-black text-gray-800 my-1">0</div>
+              <div class="text-xs text-gray-400">autorizacoes excepcionais</div>
+            </div>
+            <div class="border border-gray-200 border-l-4 border-l-amber-500 p-4 rounded bg-white">
+              <div class="text-[10px] font-bold text-gray-400">FALTAS</div>
+              <div id="rep-faltas" class="text-3xl font-black text-gray-800 my-1">0</div>
+              <div class="text-xs text-gray-400">reserva sem entrada</div>
+            </div>
+            <div class="border border-gray-200 border-l-4 border-l-slate-400 p-4 rounded bg-white">
+              <div class="text-[10px] font-bold text-gray-400">CANCELAMENTOS</div>
+              <div id="rep-cancelamentos" class="text-3xl font-black text-gray-800 my-1">0</div>
+              <div class="text-xs text-gray-400">no prazo</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. PARÂMETROS (EXCLUSIVO GESTOR) -->
+      <div id="tab-parametros" class="tab-content space-y-6 admin-only">
+        <div class="bg-white p-6 rounded-lg border border-gray-200 shadow-sm space-y-6">
+          <form onsubmit="handleSalvarParametros(event)" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Campus</label>
+                <input type="text" id="param-campus" value="Campus Palhoca Bilingue" class="w-full border border-gray-300 rounded px-3 py-2 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-emerald-600">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Capacidade diaria</label>
+                <input type="number" id="param-capacidade" value="0" class="w-full border border-gray-300 rounded px-3 py-2 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-emerald-600">
+                <p class="text-[10px] text-gray-400 mt-1">0 = sem limite de almocos por dia.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Limite para reservar (dia anterior)</label>
+                <input type="time" id="param-limite-reserva" value="12:00" class="w-full border border-gray-300 rounded px-3 py-2 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-emerald-600">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Limite para cancelar (dia do almoco)</label>
+                <input type="time" id="param-limite-cancelar" value="09:00" class="w-full border border-gray-300 rounded px-3 py-2 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-emerald-600">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Abertura do refeitorio</label>
+                <input type="time" id="param-abertura" value="11:30" class="w-full border border-gray-300 rounded px-3 py-2 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-emerald-600">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Fechamento do refeitorio</label>
+                <input type="time" id="param-fechamento" value="13:30" class="w-full border border-gray-300 rounded px-3 py-2 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-emerald-600">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-2">Dias sem almoco</label>
+              <div class="flex flex-wrap gap-4 text-xs text-gray-700">
+                <label class="flex items-center gap-1.5"><input type="checkbox" checked class="accent-emerald-700"> domingo</label>
+                <label class="flex items-center gap-1.5"><input type="checkbox" class="accent-emerald-700"> segunda-feira</label>
+                <label class="flex items-center gap-1.5"><input type="checkbox" class="accent-emerald-700"> terca-feira</label>
+                <label class="flex items-center gap-1.5"><input type="checkbox" class="accent-emerald-700"> quarta-feira</label>
+                <label class="flex items-center gap-1.5"><input type="checkbox" class="accent-emerald-700"> quinta-feira</label>
+                <label class="flex items-center gap-1.5"><input type="checkbox" class="accent-emerald-700"> sexta-feira</label>
+                <label class="flex items-center gap-1.5"><input type="checkbox" checked class="accent-emerald-700"> sabado</label>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Mensagem: autorizado</label>
+                <input type="text" id="param-msg-aut" value="Bom almoco!" class="w-full border border-gray-300 rounded px-3 py-2 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-emerald-600">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Mensagem: sem reserva</label>
+                <input type="text" id="param-msg-sem" value="Sem reserva para hoje" class="w-full border border-gray-300 rounded px-3 py-2 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-emerald-600">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Mensagem: ja registrado</label>
+                <input type="text" id="param-msg-reg" value="Acesso ja registrado hoje" class="w-full border border-gray-300 rounded px-3 py-2 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-emerald-600">
+              </div>
+            </div>
+
+            <div>
+              <button type="submit" class="bg-emerald-800 hover:bg-emerald-900 text-white font-semibold px-4 py-2 rounded text-xs transition flex items-center gap-2 shadow-sm">
+                <i class="fa-solid fa-check"></i> Salvar parametros
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+
+  <!-- ==================== MODAL DE PRIMEIRO ACESSO ==================== -->
+  <div id="modal-primeiro-acesso" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="font-bold text-sm text-gray-800">Primeiro Acesso - Cadastrar Conta</h3>
+        <button onclick="toggleModalPrimeiroAcesso(false)" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleCadastrarPrimeiroAcesso(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Tipo de Usuario</label>
+          <select id="pa-tipo" onchange="alternarCamposPrimeiroAcesso()" class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs text-gray-700 bg-white">
+            <option value="estudante">Estudante</option>
+            <option value="gestor">Gestor</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1" id="lbl-pa-user">Matricula (somente numeros)</label>
+          <input type="text" id="pa-user" pattern="\d+" title="Digite apenas numeros para a matricula." required placeholder="Ex: 2025107042130" class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-600">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Nome Completo</label>
+          <input type="text" id="pa-nome" required placeholder="Digite seu nome" class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-600">
+        </div>
+        <div id="box-pa-curso">
+          <label class="block text-xs font-bold text-gray-700 mb-1">Selecione seu Curso</label>
+          <select id="pa-curso" class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs text-gray-700 bg-white">
+            <option value="Design Grafico">Design Grafico</option>
+            <option value="Producao Multimidia">Producao Multimidia</option>
+            <option value="Pedagogia">Pedagogia</option>
+            <option value="Traducao em Libras">Tradução em Libras</option>
+            <option value="FIC">FIC</option>
+            <option value="PROEJA">PROEJA</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Senha (exatamente 6 numeros)</label>
+          <input type="password" id="pa-pass" maxlength="6" pattern="\d{6}" title="A senha deve ter exatamente 6 digitos numericos." required placeholder="123456" class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-600">
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="toggleModalPrimeiroAcesso(false)" class="border rounded px-3 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-50">Cancelar</button>
+          <button type="submit" class="bg-emerald-800 hover:bg-emerald-900 text-white rounded px-3 py-1.5 text-xs font-semibold">Criar Acesso</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODAL DE QR CODE DA RESERVA DO ESTUDANTE ==================== -->
+  <div id="modal-qrcode" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-sm text-gray-800">QR Code da Reserva</h3>
+        <button onclick="toggleModalQRCode(false)" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      
+      <div class="space-y-1">
+        <h4 id="qr-modal-nome" class="font-extrabold text-base text-gray-900">Nome do Estudante</h4>
+        <p id="qr-modal-mat" class="text-xs font-mono font-bold text-emerald-800">2025107042130</p>
+        <p id="qr-modal-curso" class="text-xs text-gray-500">Curso</p>
+        <div id="qr-modal-data" class="text-xs font-bold text-gray-700 pt-1">Data da Refeicao: --/--/----</div>
+        <div id="qr-modal-status" class="inline-block px-2 py-0.5 rounded text-[10px] font-bold mt-1">Status</div>
+      </div>
+
+      <!-- Container do QR Code -->
+      <div class="flex justify-center p-4 bg-gray-50 border rounded-lg">
+        <div id="qrcode-container"></div>
+      </div>
+
+      <p class="text-[11px] text-gray-400">Apresente este QR Code na entrada do refeitório para validar a sua refeição.</p>
+
+      <div class="pt-2">
+        <button onclick="toggleModalQRCode(false)" class="w-full bg-emerald-800 hover:bg-emerald-900 text-white font-semibold py-2 rounded text-xs">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODAL DE NOVO ESTUDANTE (GESTOR) ==================== -->
+  <div id="modal-estudante" class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6 space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="font-bold text-sm text-gray-800">Cadastrar Novo Estudante</h3>
+        <button onclick="toggleModalEstudante(false)" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleCadastrarEstudante(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Matricula (somente numeros)</label>
+          <input type="text" id="new-estudante-mat" pattern="\d+" title="A matricula deve conter somente numeros." required placeholder="Ex: 2025107042130" class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-600">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Nome Completo</label>
+          <input type="text" id="new-estudante-nome" required placeholder="Nome do aluno" class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-600">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Curso</label>
+          <select id="new-estudante-curso" required class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs text-gray-700 bg-white">
+            <option value="Design Grafico">Design Grafico</option>
+            <option value="Producao Multimidia">Producao Multimidia</option>
+            <option value="Pedagogia">Pedagogia</option>
+            <option value="Traducao em Libras">Tradução em Libras</option>
+            <option value="FIC">FIC</option>
+            <option value="PROEJA">PROEJA</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Senha Inicial (6 numeros)</label>
+          <input type="password" id="new-estudante-pass" maxlength="6" pattern="\d{6}" title="A senha deve conter 6 numeros." required placeholder="123456" class="w-full border border-gray-300 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-600">
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="toggleModalEstudante(false)" class="border rounded px-3 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-50">Cancelar</button>
+          <button type="submit" class="bg-emerald-800 hover:bg-emerald-900 text-white rounded px-3 py-1.5 text-xs font-semibold">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ==================== LÓGICA / PERSISTÊNCIA REAL (JS) ==================== -->
+  <script>
+    // ENGINE DE PERSISTÊNCIA AUTOMÁTICA EM TEMPO REAL (LOCALSTORAGE)
+    const StorageEngine = {
+      get: (key, fallback) => {
+        try {
+          const item = localStorage.getItem('sigae_real_' + key);
+          return item ? JSON.parse(item) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      },
+      set: (key, value) => {
+        try {
+          localStorage.setItem('sigae_real_' + key, JSON.stringify(value));
+        } catch (e) {
+          console.error("Erro ao salvar dados localmente", e);
+        }
+      }
+    };
+
+    // BANCO DE DADOS INICIALIZADO COM PERSISTÊNCIA REAL
+    const DB = {
+      usuarios: StorageEngine.get('usuarios', [
+        { login: 'gestor', pass: '123456', nome: 'Articulador de Alimentacao', tipo: 'gestor' },
+        { login: '2025107042130', pass: '123456', nome: 'Ana Silva', tipo: 'estudante' }
+      ]),
+      estudantes: StorageEngine.get('estudantes', [
+        { matricula: '2025107042130', nome: 'Ana Silva', curso: 'Producao Multimidia', situacao: 'Ativo' }
+      ]),
+      cardapio: StorageEngine.get('cardapio', {
+        prato: 'Strogonoff de Frango / Opcao Vegetariana',
+        acompanhamento: 'Arroz Branco, Feijao Preto e Batata Palha',
+        salada: 'Alface Crespa, Tomate e Cenoura Ralada',
+        sobremesa: 'Maca / Suco Natural de Uva'
+      }),
+      lancheVespertino: StorageEngine.get('lancheVespertino', {
+        item: 'Sanduiche Natural de Frango / Queijo e Salada',
+        bebida: 'Suco Natural de Laranja / Fruta da Estacao'
+      }),
+      lancheNoturno: StorageEngine.get('lancheNoturno', {
+        item: 'Pao de Queijo Tradicional / Pao Integral com Requeijao',
+        bebida: 'Cafe com Leite / Cha Natural'
+      }),
+      reservas: StorageEngine.get('reservas', []),
+      acessos: StorageEngine.get('acessos', []),
+      liberacoes: StorageEngine.get('liberacoes', []),
+      parametros: StorageEngine.get('parametros', {
+        campus: 'Campus Palhoca Bilingue',
+        capacidade: '0',
+        limiteReserva: '12:00',
+        limiteCancelar: '09:00',
+        abertura: '11:30',
+        fechamento: '13:30',
+        msgAut: 'Bom almoco!',
+        msgSem: 'Sem reserva para hoje',
+        msgReg: 'Acesso ja registrado hoje'
+      })
+    };
+
+    let qrcodeInstance = null;
+    let currentUser = null;
+
+    // GRAVAÇÃO AUTOMÁTICA EM TODAS AS ALTERAÇÕES OU CONFIRMAÇÕES
+    function saveDB() {
+      StorageEngine.set('usuarios', DB.usuarios);
+      StorageEngine.set('estudantes', DB.estudantes);
+      StorageEngine.set('cardapio', DB.cardapio);
+      StorageEngine.set('lancheVespertino', DB.lancheVespertino);
+      StorageEngine.set('lancheNoturno', DB.lancheNoturno);
+      StorageEngine.set('reservas', DB.reservas);
+      StorageEngine.set('acessos', DB.acessos);
+      StorageEngine.set('liberacoes', DB.liberacoes);
+      StorageEngine.set('parametros', DB.parametros);
+    }
+
+    // CONTROLE DE LOGIN E SESSÃO
+    let currentProfile = 'estudante';
+
+    function setLoginProfile(profile) {
+      currentProfile = profile;
+      const btnEst = document.getElementById('btn-login-aluno');
+      const btnGes = document.getElementById('btn-login-gestor');
+      const inputUser = document.getElementById('login-input-user');
+      const inputPass = document.getElementById('login-input-pass');
+
+      if (profile === 'estudante') {
+        btnEst.className = "flex-1 py-1.5 text-center text-xs font-bold rounded bg-white shadow-sm text-gray-800 flex items-center justify-center gap-1.5";
+        btnGes.className = "flex-1 py-1.5 text-center text-xs font-semibold text-gray-500 flex items-center justify-center gap-1.5 hover:text-gray-800";
+        document.getElementById('login-title').innerText = "Entrar como estudante";
+        document.getElementById('login-desc').innerText = "Use a matricula (somente numeros) e a senha (6 digitos numericos).";
+        inputUser.value = "2025107042130";
+        inputPass.value = "123456";
+      } else {
+        btnGes.className = "flex-1 py-1.5 text-center text-xs font-bold rounded bg-white shadow-sm text-gray-800 flex items-center justify-center gap-1.5";
+        btnEst.className = "flex-1 py-1.5 text-center text-xs font-semibold text-gray-500 flex items-center justify-center gap-1.5 hover:text-gray-800";
+        document.getElementById('login-title').innerText = "Entrar como gestor";
+        document.getElementById('login-desc').innerText = "Informe suas credenciais administrativas.";
+        inputUser.value = "gestor";
+        inputPass.value = "123456";
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const loginVal = document.getElementById('login-input-user').value.trim();
+      const passVal = document.getElementById('login-input-pass').value.trim();
+
+      if (currentProfile === 'estudante' && !/^\d+$/.test(loginVal)) {
+        alert("A matricula do estudante deve conter apenas numeros.");
+        return;
+      }
+
+      if (!/^\d{6}$/.test(passVal)) {
+        alert("A senha deve conter exatamente 6 digitos numericos.");
+        return;
+      }
+
+      const userFound = DB.usuarios.find(u => u.login === loginVal && u.pass === passVal && u.tipo === currentProfile);
+
+      if (userFound) {
+        currentUser = userFound;
+        document.getElementById('screen-login').classList.add('hidden');
+        document.getElementById('screen-app').classList.remove('hidden');
+        
+        document.getElementById('lbl-user-name').innerText = currentUser.nome;
+        document.getElementById('lbl-user-role').innerText = currentUser.tipo === 'gestor' ? 'Articulacao de Alimentacao' : 'Estudante';
+        document.getElementById('lbl-user-avatar').innerText = currentUser.nome.substring(0, 2).toUpperCase();
+
+        // Oculta/Exibe elementos de edição/gestão dependendo do perfil
+        const adminElements = document.querySelectorAll('.admin-only');
+        adminElements.forEach(el => {
+          el.style.display = (currentUser.tipo === 'estudante') ? 'none' : '';
+        });
+
+        switchTab('tab-painel');
+        initApp();
+      } else {
+        alert("Credenciais nao encontradas ou senha incorreta!");
+      }
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      document.getElementById('screen-app').classList.add('hidden');
+      document.getElementById('screen-login').classList.remove('hidden');
+    }
+
+    // CARDÁPIO - RENDERIZAÇÃO E GRAVAÇÃO
+    function renderCardapio() {
+      // Almoço
+      document.getElementById('cardapio-prato').innerText = DB.cardapio.prato;
+      document.getElementById('cardapio-acompanhamento').innerText = DB.cardapio.acompanhamento;
+      document.getElementById('cardapio-salada').innerText = DB.cardapio.salada;
+      document.getElementById('cardapio-sobremesa').innerText = DB.cardapio.sobremesa;
+
+      // Lanches
+      document.getElementById('cardapio-lanche-vesp-item').innerText = DB.lancheVespertino.item;
+      document.getElementById('cardapio-lanche-vesp-bebida').innerText = DB.lancheVespertino.bebida;
+      document.getElementById('cardapio-lanche-not-item').innerText = DB.lancheNoturno.item;
+      document.getElementById('cardapio-lanche-not-bebida').innerText = DB.lancheNoturno.bebida;
+
+      if (currentUser?.tipo === 'gestor') {
+        document.getElementById('edt-cardapio-prato').value = DB.cardapio.prato;
+        document.getElementById('edt-cardapio-acompanhamento').value = DB.cardapio.acompanhamento;
+        document.getElementById('edt-cardapio-salada').value = DB.cardapio.salada;
+        document.getElementById('edt-cardapio-sobremesa').value = DB.cardapio.sobremesa;
+
+        document.getElementById('edt-lanche-vesp-item').value = DB.lancheVespertino.item;
+        document.getElementById('edt-lanche-vesp-bebida').value = DB.lancheVespertino.bebida;
+        document.getElementById('edt-lanche-not-item').value = DB.lancheNoturno.item;
+        document.getElementById('edt-lanche-not-bebida').value = DB.lancheNoturno.bebida;
+      }
+    }
+
+    function handleSalvarCardapio(e) {
+      e.preventDefault();
+      if (currentUser?.tipo !== 'gestor') {
+        alert("Apenas o gestor pode alterar os cardapios!");
+        return;
+      }
+
+      DB.cardapio = {
+        prato: document.getElementById('edt-cardapio-prato').value.trim(),
+        acompanhamento: document.getElementById('edt-cardapio-acompanhamento').value.trim(),
+        salada: document.getElementById('edt-cardapio-salada').value.trim(),
+        sobremesa: document.getElementById('edt-cardapio-sobremesa').value.trim()
+      };
+
+      DB.lancheVespertino = {
+        item: document.getElementById('edt-lanche-vesp-item').value.trim(),
+        bebida: document.getElementById('edt-lanche-vesp-bebida').value.trim()
+      };
+
+      DB.lancheNoturno = {
+        item: document.getElementById('edt-lanche-not-item').value.trim(),
+        bebida: document.getElementById('edt-lanche-not-bebida').value.trim()
+      };
+
+      saveDB(); // Salva alteração no localStorage
+      renderCardapio();
+      alert("Cardapios de almoco e lanches salvos com sucesso!");
+    }
+
+    // PRIMEIRO ACESSO E GRAVAÇÃO DE CONTA
+    function toggleModalPrimeiroAcesso(show) {
+      const modal = document.getElementById('modal-primeiro-acesso');
+      if (show) modal.classList.remove('hidden'), modal.classList.add('flex');
+      else modal.classList.add('hidden'), modal.classList.remove('flex');
+    }
+
+    function alternarCamposPrimeiroAcesso() {
+      const tipo = document.getElementById('pa-tipo').value;
+      const lblUser = document.getElementById('lbl-pa-user');
+      const boxCurso = document.getElementById('box-pa-curso');
+      const inputUser = document.getElementById('pa-user');
+
+      if (tipo === 'gestor') {
+        lblUser.innerText = "Nome de Usuario";
+        boxCurso.style.display = "none";
+        inputUser.removeAttribute('pattern');
+      } else {
+        lblUser.innerText = "Matricula (somente numeros)";
+        boxCurso.style.display = "block";
+        inputUser.setAttribute('pattern', '\\d+');
+      }
+    }
+
+    function handleCadastrarPrimeiroAcesso(e) {
+      e.preventDefault();
+      const tipo = document.getElementById('pa-tipo').value;
+      const userVal = document.getElementById('pa-user').value.trim();
+      const nomeVal = document.getElementById('pa-nome').value.trim();
+      const cursoVal = document.getElementById('pa-curso').value;
+      const passVal = document.getElementById('pa-pass').value.trim();
+
+      if (tipo === 'estudante' && !/^\d+$/.test(userVal)) {
+        alert("A matricula do estudante deve ser composta apenas por numeros.");
+        return;
+      }
+
+      if (!/^\d{6}$/.test(passVal)) {
+        alert("A senha deve ser composta exclusivamente por 6 numeros!");
+        return;
+      }
+
+      if (DB.usuarios.some(u => u.login === userVal)) {
+        alert("Este usuario/matricula ja esta cadastrado no sistema!");
+        return;
+      }
+
+      DB.usuarios.push({ login: userVal, pass: passVal, nome: nomeVal, tipo: tipo });
+
+      if (tipo === 'estudante') {
+        DB.estudantes.push({ matricula: userVal, nome: nomeVal, curso: cursoVal, situacao: 'Ativo' });
+      }
+
+      saveDB(); // Salva novo cadastro no localStorage
+      toggleModalPrimeiroAcesso(false);
+      e.target.reset();
+      alert("Conta criada com sucesso! Voce ja pode acessar.");
+    }
+
+    // CONFIRMAÇÃO, CRIAÇÃO E CANCELAMENTO DE RESERVA
+    function toggleReservaEstudante(matricula) {
+      const estudante = DB.estudantes.find(e => e.matricula === matricula);
+      if (!estudante) return;
+
+      const hoje = new Date().toLocaleDateString('pt-BR');
+      const horaAtual = new Date().toTimeString().slice(0, 5);
+      const idx = DB.reservas.findIndex(r => r.matricula === matricula && r.data === hoje && r.situacao === 'Ativa');
+
+      if (idx !== -1) {
+        if (horaAtual > DB.parametros.limiteCancelar) {
+          alert(`Atencao: O horario limite para cancelamento hoje era ate as ${DB.parametros.limiteCancelar}.`);
+          return;
+        }
+        DB.reservas[idx].situacao = 'Cancelada';
+        saveDB(); // Salva o cancelamento no localStorage
+        alert(`Reserva de ${estudante.nome} cancelada com sucesso.`);
+      } else {
+        DB.reservas.push({
+          data: hoje,
+          matricula: estudante.matricula,
+          nome: estudante.nome,
+          curso: estudante.curso,
+          situacao: 'Ativa'
+        });
+        saveDB(); // Salva a confirmação no localStorage
+        renderEstudantes();
+        renderReservas();
+        updatePainelCounters();
+
+        alert(`Reserva salva com sucesso para ${estudante.nome}! Exibindo QR Code...`);
+        abrirQRCodeReservaEstudante(matricula);
+        return;
+      }
+
+      renderEstudantes();
+      renderReservas();
+      updatePainelCounters();
+    }
+
+    // NAVEGAÇÃO DE ABAS
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+
+      document.getElementById(tabId).classList.add('active');
+      document.getElementById('nav-' + tabId).classList.add('active');
+    }
+
+    // QR CODE DE RESERVA
+    function abrirQRCodeReservaEstudante(matricula) {
+      const estudante = DB.estudantes.find(e => e.matricula === matricula);
+      if (!estudante) return;
+
+      const hoje = new Date().toLocaleDateString('pt-BR');
+      const reserva = DB.reservas.find(r => r.matricula === matricula && r.data === hoje && r.situacao === 'Ativa');
+
+      if (!reserva) {
+        alert(`O estudante ${estudante.nome} nao possui nenhuma reserva ativa para hoje (${hoje}). Clique em "Salvar Reserva" primeiro!`);
+        return;
+      }
+
+      document.getElementById('qr-modal-nome').innerText = estudante.nome;
+      document.getElementById('qr-modal-mat').innerText = estudante.matricula;
+      document.getElementById('qr-modal-curso').innerText = estudante.curso;
+      document.getElementById('qr-modal-data').innerText = `Data da Refeicao: ${reserva.data}`;
+
+      const elemStatus = document.getElementById('qr-modal-status');
+      elemStatus.innerText = `RESERVA ${reserva.situacao.toUpperCase()}`;
+      elemStatus.className = "inline-block px-2 py-0.5 rounded text-[10px] font-bold mt-1 bg-emerald-100 text-emerald-800";
+
+      const container = document.getElementById('qrcode-container');
+      container.innerHTML = '';
+
+      const payloadReserva = JSON.stringify({
+        tipo: "RESERVA_SIGAE",
+        matricula: estudante.matricula,
+        nome: estudante.nome,
+        curso: estudante.curso,
+        data: reserva.data,
+        situacao: reserva.situacao
+      });
+
+      qrcodeInstance = new QRCode(container, {
+        text: payloadReserva,
+        width: 160,
+        height: 160,
+        colorDark: "#064e3b",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+
+      toggleModalQRCode(true);
+    }
+
+    function toggleModalQRCode(show) {
+      const modal = document.getElementById('modal-qrcode');
+      if (show) modal.classList.remove('hidden'), modal.classList.add('flex');
+      else modal.classList.add('hidden'), modal.classList.remove('flex');
+    }
+
+    // LEITOR DE TABLET COM REGISTRO DE ENTRADA
+    function simularLeituraRefeitorio() {
+      const mat = prompt("Tablet Leitor Refeitorio\n\nEscaneie ou Digite a Matricula do Estudante:");
+      if (!mat) return;
+
+      const estudante = DB.estudantes.find(e => e.matricula === mat);
+      const hoje = new Date().toLocaleDateString('pt-BR');
+      
+      const jaEntrouHoje = DB.acessos.some(a => a.matricula === mat && a.dataHora.startsWith(hoje) && a.resultado.includes(DB.parametros.msgAut));
+      if (jaEntrouHoje) {
+        alert(`ALERTA: ${DB.parametros.msgReg}\n\nEstudante ${estudante ? estudante.nome : mat} ja realizou a refeicao hoje.`);
+        return;
+      }
+
+      const reserva = DB.reservas.find(r => r.matricula === mat && r.data === hoje && r.situacao === 'Ativa');
+      let resultado = '';
+
+      if (!estudante) {
+        resultado = 'Matricula Inexistente';
+        alert("Acesso Negado: Matricula nao encontrada no banco de dados.");
+      } else if (reserva) {
+        reserva.situacao = 'Servida';
+        resultado = DB.parametros.msgAut;
+        alert(`SUCESSO: ${resultado}\n\nEstudante: ${estudante.nome}\nEntrada Liberada.`);
+      } else {
+        resultado = DB.parametros.msgSem;
+        alert(`ATENCAO: ${resultado}\n\nEstudante: ${estudante.nome}\nSem reserva ativa para o dia de hoje.`);
+      }
+
+      if (estudante) {
+        DB.acessos.unshift({
+          dataHora: `${hoje} ${new Date().toLocaleTimeString('pt-BR')}`,
+          nome: estudante.nome,
+          matricula: estudante.matricula,
+          resultado: resultado
+        });
+        saveDB(); // Salva a tentativa de acesso/entrada no localStorage
+        renderAcessos();
+        renderReservas();
+        renderEstudantes();
+        updatePainelCounters();
+      }
+    }
+
+    // INICIALIZAÇÃO DE DADOS
+    function initApp() {
+      renderCardapio();
+      renderEstudantes();
+      renderReservas();
+      renderAcessos();
+      renderLiberacoes();
+      updatePainelCounters();
+      loadParametrosForm();
+    }
+
+    function updatePainelCounters() {
+      const ativas = DB.reservas.filter(r => r.situacao === 'Ativa').length;
+      const servidas = DB.reservas.filter(r => r.situacao === 'Servida').length;
+      const liberacoes = DB.liberacoes.length;
+      const cancelamentos = DB.reservas.filter(r => r.situacao === 'Cancelada').length;
+      const totalHoje = DB.reservas.length;
+
+      document.getElementById('cnt-reservas-ativas').innerText = ativas;
+      document.getElementById('cnt-refeicoes-servidas').innerText = servidas;
+      document.getElementById('cnt-reservas-sem-entrada').innerText = ativas;
+      document.getElementById('cnt-sem-reserva').innerText = DB.acessos.filter(a => a.resultado.includes('Sem reserva')).length;
+      document.getElementById('cnt-cancelamentos').innerText = cancelamentos;
+      document.getElementById('cnt-com-liberacao').innerText = liberacoes;
+      document.getElementById('cnt-total-hoje').innerText = totalHoje;
+      document.getElementById('cnt-presentes').innerText = servidas;
+
+      document.getElementById('rep-reservas-ativas').innerText = ativas;
+      document.getElementById('rep-refeicoes-servidas').innerText = servidas;
+      document.getElementById('rep-com-reserva').innerText = servidas;
+      document.getElementById('rep-liberacoes').innerText = liberacoes;
+      document.getElementById('rep-faltas').innerText = ativas;
+      document.getElementById('rep-cancelamentos').innerText = cancelamentos;
+
+      document.getElementById('lbl-abertura').innerText = DB.parametros.abertura;
+      document.getElementById('lbl-fechamento').innerText = DB.parametros.fechamento;
+    }
+
+    function renderEstudantes() {
+      const busca = document.getElementById('filter-estudante-busca').value.toLowerCase();
+      const curso = document.getElementById('filter-estudante-curso').value;
+      const situacao = document.getElementById('filter-estudante-situacao').value;
+      const hoje = new Date().toLocaleDateString('pt-BR');
+
+      const filtered = DB.estudantes.filter(item => {
+        const matchBusca = item.nome.toLowerCase().includes(busca) || item.matricula.toLowerCase().includes(busca);
+        const matchCurso = !curso || item.curso === curso;
+        const matchSit = !situacao || item.situacao === situacao;
+        return matchBusca && matchCurso && matchSit;
+      });
+
+      const tbody = document.getElementById('tbl-estudantes');
+      tbody.innerHTML = filtered.map(item => {
+        const temReserva = DB.reservas.some(r => r.matricula === item.matricula && r.data === hoje && r.situacao === 'Ativa');
+        return `
+          <tr class="hover:bg-gray-50">
+            <td class="p-3 font-mono font-bold text-gray-700">${item.matricula}</td>
+            <td class="p-3 font-semibold text-gray-800">${item.nome}</td>
+            <td class="p-3">${item.curso}</td>
+            <td class="p-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${item.situacao === 'Ativo' ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600'}">
+                ${item.situacao}
+              </span>
+            </td>
+            <td class="p-3 text-center">
+              ${temReserva ? `
+                <button onclick="toggleReservaEstudante('${item.matricula}')" class="text-red-700 hover:text-red-800 border border-red-200 bg-red-50 px-2 py-1 rounded text-[11px] font-bold flex items-center justify-center gap-1 mx-auto">
+                  <i class="fa-solid fa-xmark"></i> Cancelar Reserva
+                </button>
+              ` : `
+                <button onclick="toggleReservaEstudante('${item.matricula}')" class="text-emerald-800 hover:text-emerald-900 border border-emerald-200 bg-emerald-50 px-2 py-1 rounded text-[11px] font-bold flex items-center justify-center gap-1 mx-auto">
+                  <i class="fa-solid fa-floppy-disk"></i> Salvar Reserva
+                </button>
+              `}
+            </td>
+            <td class="p-3 text-center">
+              <button onclick="abrirQRCodeReservaEstudante('${item.matricula}')" class="text-emerald-800 hover:text-emerald-900 border border-emerald-200 bg-emerald-50 px-2 py-1 rounded text-[11px] font-bold flex items-center justify-center gap-1 mx-auto">
+                <i class="fa-solid fa-qrcode"></i> Ver QR Code Reserva
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="6" class="p-4 text-center text-gray-400">Nenhum estudante encontrado.</td></tr>';
+    }
+
+    function renderReservas() {
+      const busca = document.getElementById('filter-reserva-busca').value.toLowerCase();
+      const curso = document.getElementById('filter-reserva-curso').value;
+      const situacao = document.getElementById('filter-reserva-situacao').value;
+
+      const filtered = DB.reservas.filter(item => {
+        const matchBusca = item.nome.toLowerCase().includes(busca) || item.matricula.toLowerCase().includes(busca);
+        const matchCurso = !curso || item.curso === curso;
+        const matchSit = !situacao || item.situacao === situacao;
+        return matchBusca && matchCurso && matchSit;
+      });
+
+      const tbody = document.getElementById('tbl-reservas');
+      tbody.innerHTML = filtered.map(item => `
+        <tr class="hover:bg-gray-50">
+          <td class="p-3 text-gray-500">${item.data}</td>
+          <td class="p-3 font-mono font-bold text-gray-700">${item.matricula}</td>
+          <td class="p-3 font-semibold text-gray-800">${item.nome}</td>
+          <td class="p-3">${item.curso}</td>
+          <td class="p-3">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${item.situacao === 'Ativa' ? 'bg-emerald-100 text-emerald-800' : item.situacao === 'Servida' ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-800'}">
+              ${item.situacao}
+            </span>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" class="p-4 text-center text-gray-400">Nenhuma reserva registrada.</td></tr>';
+    }
+
+    function renderAcessos() {
+      const tbody = document.getElementById('tbl-acessos');
+      tbody.innerHTML = DB.acessos.map(item => `
+        <tr class="hover:bg-gray-50">
+          <td class="p-3 text-gray-500">${item.dataHora}</td>
+          <td class="p-3 font-semibold text-gray-800">${item.nome}</td>
+          <td class="p-3 font-mono">${item.matricula}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">${item.resultado}</span></td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" class="p-4 text-center text-gray-400">Nenhum acesso registrado até o momento.</td></tr>';
+    }
+
+    function renderLiberacoes() {
+      const tbody = document.getElementById('tbl-liberacoes');
+      tbody.innerHTML = DB.liberacoes.map(item => `
+        <tr class="hover:bg-gray-50">
+          <td class="p-3 text-gray-500">${item.data}</td>
+          <td class="p-3 font-bold">${item.tipo}</td>
+          <td class="p-3 font-mono">${item.matricula || '-'}</td>
+          <td class="p-3 font-semibold text-gray-800">${item.nome}</td>
+          <td class="p-3">${item.motivo}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" class="p-4 text-center text-gray-400">Nenhuma liberação excepcional registrada.</td></tr>';
+    }
+
+    function autoPreencherNomeLiberacao() {
+      const mat = document.getElementById('lib-matricula').value.trim();
+      const aluno = DB.estudantes.find(e => e.matricula === mat);
+      if (aluno) {
+        document.getElementById('lib-nome').value = aluno.nome;
+      }
+    }
+
+    function handleSalvarLiberacao(e) {
+      e.preventDefault();
+      const mat = document.getElementById('lib-matricula').value.trim();
+
+      if (mat && !/^\d+$/.test(mat)) {
+        alert("A matricula deve conter somente numeros.");
+        return;
+      }
+
+      const novalib = {
+        data: new Date().toLocaleDateString('pt-BR'),
+        tipo: document.getElementById('lib-tipo').value,
+        matricula: mat,
+        nome: document.getElementById('lib-nome').value,
+        motivo: document.getElementById('lib-motivo').value
+      };
+      DB.liberacoes.unshift(novalib);
+      saveDB(); // Salva a liberação no localStorage
+      renderLiberacoes();
+      updatePainelCounters();
+      e.target.reset();
+      alert('Liberacao salva com sucesso no banco de dados!');
+    }
+
+    function toggleModalEstudante(show) {
+      const modal = document.getElementById('modal-estudante');
+      if (show) modal.classList.remove('hidden'), modal.classList.add('flex');
+      else modal.classList.add('hidden'), modal.classList.remove('flex');
+    }
+
+    function handleCadastrarEstudante(e) {
+      e.preventDefault();
+      const mat = document.getElementById('new-estudante-mat').value.trim();
+      const nome = document.getElementById('new-estudante-nome').value.trim();
+      const curso = document.getElementById('new-estudante-curso').value;
+      const pass = document.getElementById('new-estudante-pass').value.trim();
+
+      if (!/^\d+$/.test(mat)) {
+        alert("A matricula deve conter apenas numeros.");
+        return;
+      }
+
+      if (!/^\d{6}$/.test(pass)) {
+        alert("A senha do aluno deve conter 6 numeros!");
+        return;
+      }
+
+      DB.estudantes.push({ matricula: mat, nome: nome, curso: curso, situacao: 'Ativo' });
+      DB.usuarios.push({ login: mat, pass: pass, nome: nome, tipo: 'estudante' });
+
+      saveDB(); // Salva novo estudante no localStorage
+      renderEstudantes();
+      toggleModalEstudante(false);
+      e.target.reset();
+      alert(`Estudante ${nome} cadastrado com sucesso!`);
+    }
+
+    function loadParametrosForm() {
+      document.getElementById('param-campus').value = DB.parametros.campus;
+      document.getElementById('param-capacidade').value = DB.parametros.capacidade;
+      document.getElementById('param-limite-reserva').value = DB.parametros.limiteReserva;
+      document.getElementById('param-limite-cancelar').value = DB.parametros.limiteCancelar;
+      document.getElementById('param-abertura').value = DB.parametros.abertura;
+      document.getElementById('param-fechamento').value = DB.parametros.fechamento;
+      document.getElementById('param-msg-aut').value = DB.parametros.msgAut;
+      document.getElementById('param-msg-sem').value = DB.parametros.msgSem;
+      document.getElementById('param-msg-reg').value = DB.parametros.msgReg;
+    }
+
+    function handleSalvarParametros(e) {
+      e.preventDefault();
+      DB.parametros = {
+        campus: document.getElementById('param-campus').value,
+        capacidade: document.getElementById('param-capacidade').value,
+        limiteReserva: document.getElementById('param-limite-reserva').value,
+        limiteCancelar: document.getElementById('param-limite-cancelar').value,
+        abertura: document.getElementById('param-abertura').value,
+        fechamento: document.getElementById('param-fechamento').value,
+        msgAut: document.getElementById('param-msg-aut').value,
+        msgSem: document.getElementById('param-msg-sem').value,
+        msgReg: document.getElementById('param-msg-reg').value
+      };
+      saveDB(); // Salva os parâmetros no localStorage
+      updatePainelCounters();
+      alert('Parametros salvos no banco de dados!');
+    }
+
+    function exportCSV(tipo) {
+      alert(`Gerando e exportando CSV para a tabela de ${tipo}...`);
+    }
+  </script>
+</body>
+</html>
